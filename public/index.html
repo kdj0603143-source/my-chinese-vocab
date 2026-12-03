@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f7f5">
+  <title>我的单词本 · 나의 중국어 단어장</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="홈">
+        <span class="brand-mark">文</span>
+        <span><strong>我的单词本</strong><small>MY CHINESE NOTE</small></span>
+      </a>
+      <button id="logoutBtn" class="text-button hidden" type="button">로그아웃</button>
+    </header>
+
+    <section id="loginView" class="login-panel">
+      <div class="eyebrow">PRIVATE STUDY SPACE</div>
+      <h1>나만의 중국어 단어장</h1>
+      <p class="muted">비밀번호를 입력하고 학습을 시작하세요.</p>
+      <form id="loginForm" class="stack">
+        <label for="passwordInput">비밀번호</label>
+        <input id="passwordInput" type="password" autocomplete="current-password" placeholder="비밀번호 입력" required>
+        <button class="primary" type="submit">로그인</button>
+        <p id="loginMessage" class="message" role="status"></p>
+      </form>
+      <p class="tiny muted">개인 학습용 공간 · 허가된 사용자만 이용할 수 있습니다.</p>
+    </section>
+
+    <section id="appView" class="hidden">
+      <div class="welcome-row">
+        <div><div class="eyebrow">CHINESE VOCABULARY</div><h1>단어장</h1><p class="muted">오늘도 한 단어씩 차근차근.</p></div>
+        <button id="qrBtn" class="quiet-button" type="button">QR 접속</button>
+      </div>
+
+      <section class="stats">
+        <div><strong id="totalCount">0</strong><span>전체 단어</span></div>
+        <div><strong id="learnedCount">0</strong><span>암기 완료</span></div>
+        <div><strong id="favoriteCount">0</strong><span>즐겨찾기</span></div>
+      </section>
+
+      <section class="panel">
+        <div class="section-heading"><div><div class="eyebrow">ADD VOCABULARY</div><h2 id="formTitle">새 단어 추가</h2></div></div>
+        <form id="wordForm" class="word-form">
+          <input type="hidden" id="wordId">
+          <label>중국어 한자<input id="hanzi" maxlength="80" placeholder="예: 学习" required></label>
+          <label>병음<input id="pinyin" maxlength="120" placeholder="예: xué xí" required></label>
+          <label>한국어 뜻<input id="meaning" maxlength="160" placeholder="예: 공부하다" required></label>
+          <div class="form-actions"><button class="primary" type="submit" id="saveWordBtn">단어 저장</button><button class="quiet-button hidden" type="button" id="cancelEditBtn">수정 취소</button></div>
+          <p id="wordMessage" class="message" role="status"></p>
+        </form>
+      </section>
+
+      <section class="study-panel panel">
+        <div class="section-heading"><div><div class="eyebrow">STUDY MODE</div><h2>가리고 외우기</h2></div><button id="randomBtn" class="quiet-button" type="button">랜덤 단어</button></div>
+        <div id="studyCard" class="study-card empty">
+          <div class="card-label">WORD CARD</div><div id="studyHanzi" class="study-hanzi">단어를 추가해 주세요</div>
+          <div id="studyPinyin" class="study-pinyin">병음</div><div id="studyMeaning" class="study-meaning">한국어 뜻</div>
+          <div id="studyIndex" class="card-index"></div>
+        </div>
+        <div class="hide-controls">
+          <label class="toggle"><input id="hideHanzi" type="checkbox"><span>한자 가리기</span></label>
+          <label class="toggle"><input id="hidePinyin" type="checkbox"><span>병음 가리기</span></label>
+          <label class="toggle"><input id="hideMeaning" type="checkbox"><span>뜻 가리기</span></label>
+        </div>
+        <div class="study-actions"><button id="revealBtn" class="quiet-button" type="button">정답 보기</button><button id="prevBtn" class="quiet-button" type="button">이전</button><button id="nextBtn" class="primary" type="button">다음 단어</button></div>
+        <div class="study-actions"><button id="learnedBtn" class="quiet-button" type="button">암기 완료로 표시</button><button id="favoriteBtn" class="quiet-button" type="button">☆ 즐겨찾기</button></div>
+      </section>
+
+      <section class="panel list-panel">
+        <div class="section-heading"><div><div class="eyebrow">MY COLLECTION</div><h2>내 단어 목록</h2></div><span id="listCount" class="muted small">0개</span></div>
+        <div class="toolbar">
+          <input id="searchInput" type="search" placeholder="한자·병음·뜻 검색">
+          <select id="viewMode" aria-label="보기 방식"><option value="both">카드 + 목록</option><option value="list">목록형</option><option value="cards">카드형</option></select>
+          <select id="filterMode" aria-label="단어 필터"><option value="all">전체 단어</option><option value="learned">암기 완료</option><option value="unlearned">미암기</option><option value="favorite">즐겨찾기</option></select>
+        </div>
+        <div id="wordCards" class="word-cards"></div>
+        <div id="wordTableWrap" class="table-wrap"><table><thead><tr><th>한자</th><th>병음</th><th>뜻</th><th>상태</th><th>관리</th></tr></thead><tbody id="wordTable"></tbody></table></div>
+        <p id="emptyWords" class="empty-note hidden">아직 등록된 단어가 없어요. 위에서 첫 단어를 추가해 보세요.</p>
+      </section>
+      <footer class="footer">나의 중국어 단어장 <span>·</span> 입력 내용은 자동으로 온라인 저장됩니다.</footer>
+    </section>
+  </main>
+
+  <dialog id="qrDialog" class="modal">
+    <div class="modal-head"><h2>휴대폰으로 접속하기</h2><button id="closeQrBtn" class="icon-button" aria-label="닫기">×</button></div>
+    <p class="muted">아이폰 카메라로 QR코드를 스캔하세요. 로그인 비밀번호는 별도로 필요합니다.</p>
+    <div id="qrcode" class="qr-box"></div><p id="qrUrl" class="tiny muted break"></p>
+    <button id="copyUrlBtn" class="primary full" type="button">주소 복사</button>
+  </dialog>
+  <div id="toast" class="toast" role="status"></div>
+</body>
+</html>
